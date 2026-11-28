@@ -1,0 +1,15 @@
+---
+/** Flowmate wordmark: two offset bars (a task moving across a board) + name */
+export interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['inline-flex items-center gap-2 font-semibold tracking-tight', className]}>
+  <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" class="shrink-0">
+    <rect x="1" y="3" width="13" height="6" rx="2" class="fill-fg"></rect>
+    <rect x="8" y="13" width="13" height="6" rx="2" class="fill-accent"></rect>
+  </svg>
+  <span class="text-[1.0625rem]">Flowmate</span>
+</span>

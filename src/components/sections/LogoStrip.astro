@@ -1,0 +1,36 @@
+---
+/** Strip of fictional customer wordmarks. Each name gets its own typographic treatment to read as a logo. */
+import { Hexagon, Leaf, Printer, SunMedium, Trees, Triangle, CircleDot } from '@lucide/astro';
+import { customers } from '../../data/hero';
+
+const marks = [
+  { icon: Triangle, cls: 'font-semibold tracking-tight' },
+  { icon: Leaf, cls: 'font-medium italic' },
+  { icon: Hexagon, cls: 'font-mono font-medium uppercase tracking-wider text-[0.8rem]' },
+  { icon: CircleDot, cls: 'font-bold tracking-tighter' },
+  { icon: Trees, cls: 'font-medium uppercase tracking-[0.18em] text-[0.8rem]' },
+  { icon: SunMedium, cls: 'font-semibold' },
+  { icon: Printer, cls: 'font-mono lowercase' },
+];
+---
+
+<section class="border-y border-line" aria-labelledby="customers-title">
+  <div class="container-site grid gap-6 py-8 md:grid-cols-[12rem_1fr] md:items-center md:gap-10">
+    <h2 id="customers-title" class="label-mono text-[11px] leading-relaxed text-muted">
+      3,400+ small teams<br class="hidden md:block" /> run their week on Flowmate
+    </h2>
+    <ul class="grid grid-cols-2 gap-x-6 gap-y-5 text-muted sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-between">
+      {
+        customers.map((name, i) => {
+          const { icon: Icon, cls } = marks[i % marks.length];
+          return (
+            <li class:list={['flex items-center gap-2 text-[0.95rem] transition-colors hover:text-fg', cls]}>
+              <Icon class="size-4 shrink-0" aria-hidden="true" />
+              {name}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>

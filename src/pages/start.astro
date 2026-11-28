@@ -1,0 +1,103 @@
+---
+import { ArrowRight, Check, MailCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NetlifyForm from '../components/forms/NetlifyForm.astro';
+import Field from '../components/forms/Field.astro';
+import SectionLabel from '../components/ui/SectionLabel.astro';
+import Button from '../components/ui/Button.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { startPage as p } from '../data/pages';
+---
+
+<BaseLayout
+  title={p.meta.title}
+  description={p.meta.description}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: p.meta.title, path: '/start' }])]}
+>
+  <section class="relative overflow-hidden border-b border-line py-14 md:py-24" aria-labelledby="start-title">
+    <div class="container-site grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-16">
+      <div class="lg:col-span-5">
+        <SectionLabel>{p.label}</SectionLabel>
+        <h1 id="start-title" class="mt-5 text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.045em]">{p.title}</h1>
+        <p class="mt-6 max-w-md text-muted md:text-lg">{p.intro}</p>
+
+        <NetlifyForm name="signup" successId="start-success" class="mt-10 grid max-w-md gap-5">
+          <Field name="email" label="Work email" type="email" autocomplete="email" hint={p.form.emailHint} required />
+          <Field name="team" label="Team name" autocomplete="organization" placeholder={p.form.teamPlaceholder} required />
+          <button
+            type="submit"
+            class="group mt-1 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 font-medium text-on-accent transition-colors hover:bg-fg hover:text-bg disabled:opacity-60"
+          >
+            {p.form.submit}
+            <ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </button>
+          <p class="text-xs text-muted">{p.form.terms}</p>
+        </NetlifyForm>
+
+        <div id="start-success" hidden class="mt-10 max-w-md rounded-card border border-line bg-surface p-7">
+          <MailCheck class="size-8 text-accent-ink" aria-hidden="true" />
+          <h2 tabindex="-1" class="mt-5 text-2xl font-semibold tracking-tight focus:outline-none">{p.success.title}</h2>
+          <p class="mt-3 text-muted">{p.success.text}</p>
+          <Button href={p.success.secondary.href} variant="secondary" class="mt-6">{p.success.secondary.label}</Button>
+        </div>
+
+        <p class="mt-10 text-sm text-muted">
+          {p.demoLink.text}{' '}
+          <a href={p.demoLink.href} class="text-fg underline decoration-line underline-offset-4 hover:decoration-accent">{p.demoLink.label}</a>
+        </p>
+      </div>
+
+      <!-- Live workspace preview: the team name updates as you type -->
+      <div class="lg:col-span-7" aria-hidden="true">
+        <div class="rounded-card border border-line bg-surface text-[13px]">
+          <div class="flex h-12 items-center gap-2.5 border-b border-line px-4">
+            <span class="grid size-6 place-items-center rounded bg-accent font-mono text-[11px] font-semibold text-on-accent" data-preview-initial>Y</span>
+            <span class="font-medium" data-preview-name>{p.preview.fallbackName}</span>
+            <span class="label-mono ml-auto text-[10px] text-muted">{p.preview.label}</span>
+          </div>
+          <div class="p-4 md:p-5">
+            <p class="font-medium">{p.preview.board}</p>
+            <div class="mt-4 grid grid-cols-3 gap-3">
+              {
+                p.preview.columns.map((col, ci) => (
+                  <div>
+                    <p class="mb-2 font-mono text-[10px] text-muted uppercase">{col}</p>
+                    {ci === 0 && (
+                      <ul class="space-y-2">
+                        {p.preview.tasks.map((t) => (
+                          <li class="rounded-inner border border-line bg-bg px-3 py-2.5">{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {ci > 0 && <div class="h-24 rounded-inner border border-dashed border-line" />}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+        <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+          {
+            p.perks.map((perk) => (
+              <li class="flex items-center gap-2">
+                <Check class="size-4 text-accent-ink" /> {perk}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#field-team');
+  const name = document.querySelector<HTMLElement>('[data-preview-name]');
+  const initial = document.querySelector<HTMLElement>('[data-preview-initial]');
+  const fallback = name?.textContent ?? '';
+  input?.addEventListener('input', () => {
+    const value = input.value.trim().slice(0, 32);
+    if (name) name.textContent = value || fallback;
+    if (initial) initial.textContent = (value || fallback).charAt(0).toUpperCase();
+  });
+</script>

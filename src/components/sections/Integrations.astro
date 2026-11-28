@@ -1,0 +1,53 @@
+---
+/** Integrations: heading on the left, a hairline grid of integration categories on the right. */
+import { Calendar, Code, FileSpreadsheet, GitBranch, HardDrive, Mail, MessageCircle, Webhook } from '@lucide/astro';
+import { integrations } from '../../data/integrations';
+import { sections } from '../../data/sections';
+import SectionLabel from '../ui/SectionLabel.astro';
+
+const s = sections.integrations;
+const icons = {
+  calendar: Calendar,
+  mail: Mail,
+  'git-branch': GitBranch,
+  'hard-drive': HardDrive,
+  'message-circle': MessageCircle,
+  'file-spreadsheet': FileSpreadsheet,
+  webhook: Webhook,
+  code: Code,
+};
+---
+
+<section id="integrations" class="scroll-mt-16 border-t border-line py-20 md:py-32" aria-labelledby="integrations-title">
+  <div class="container-site">
+    <div class="grid gap-6 lg:grid-cols-12">
+      <div class="lg:col-span-6">
+        <SectionLabel index={s.index}>{s.label}</SectionLabel>
+        <h2 id="integrations-title" class="mt-5 text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-semibold">{s.title}</h2>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9 lg:self-end">
+        <p class="text-muted md:text-lg">{s.intro}</p>
+      </div>
+    </div>
+
+    <ul class="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 md:mt-16 lg:grid-cols-4" data-reveal>
+      {
+        integrations.map((item) => {
+          const Icon = icons[item.icon];
+          return (
+            <li class="group flex gap-4 bg-bg p-6 transition-colors hover:bg-surface sm:flex-col sm:gap-8 sm:p-7">
+              <span class="grid size-10 shrink-0 place-items-center rounded-inner border border-line text-muted transition-colors group-hover:border-accent-ink/60 group-hover:text-accent-ink">
+                <Icon class="size-[1.125rem]" aria-hidden="true" />
+              </span>
+              <div>
+                <h3 class="font-semibold tracking-tight">{item.name}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-muted">{item.text}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+    <p class="label-mono mt-5 text-[11px] text-muted">{s.note}</p>
+  </div>
+</section>

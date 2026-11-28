@@ -1,0 +1,96 @@
+---
+/** Sticky header: logo, anchor navigation, theme toggle, "Book a demo" and "Start free". */
+import { Menu, X } from '@lucide/astro';
+import { navigation } from '../../config/navigation';
+import Logo from '../ui/Logo.astro';
+import Button from '../ui/Button.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header data-header class="sticky top-0 z-40 border-b border-transparent bg-bg transition-colors duration-300 data-[scrolled]:border-line">
+  <nav class="container-site flex h-16 items-center gap-8" aria-label="Main">
+    <a href="/" class="rounded-md" aria-label="Flowmate home">
+      <Logo />
+    </a>
+
+    <ul class="hidden items-center gap-6 text-sm whitespace-nowrap text-muted md:flex lg:gap-7">
+      {
+        navigation.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={current === item.href ? 'page' : undefined}
+              class="transition-colors hover:text-fg aria-[current=page]:text-fg"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="ml-auto flex items-center gap-2">
+      <ThemeToggle />
+      <div class="hidden items-center gap-2 sm:flex">
+        <Button href="/demo" variant="ghost" size="sm" class="md:max-lg:hidden">Book a demo</Button>
+        <Button href="/start" size="sm">Start free</Button>
+      </div>
+      <button
+        type="button"
+        data-menu-button
+        class="inline-flex size-9 items-center justify-center rounded-full border border-line md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Open menu"
+      >
+        <Menu class="menu-open size-4" aria-hidden="true" />
+        <X class="menu-close hidden size-4" aria-hidden="true" />
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" hidden class="border-t border-line bg-bg md:hidden">
+    <ul class="container-site flex flex-col py-2">
+      {
+        navigation.map((item) => (
+          <li>
+            <a href={item.href} class="block border-b border-line py-4 text-lg tracking-tight">
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="container-site flex gap-3 pt-2 pb-6">
+      <Button href="/start" class="flex-1">Start free</Button>
+      <Button href="/demo" variant="secondary" class="flex-1">Book a demo</Button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const menu = document.getElementById('mobile-menu');
+
+  const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const setOpen = (open: boolean) => {
+    if (!button || !menu) return;
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    button.querySelector('.menu-open')?.classList.toggle('hidden', open);
+    button.querySelector('.menu-close')?.classList.toggle('hidden', !open);
+  };
+
+  button?.addEventListener('click', () => setOpen(menu?.hidden === true));
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setOpen(false);
+  });
+</script>

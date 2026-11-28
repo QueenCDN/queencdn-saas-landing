@@ -1,0 +1,14 @@
+---
+/** Mono eyebrow above section headings, e.g. "02 — Features" */
+export interface Props {
+  index?: string;
+  class?: string;
+}
+const { index, class: className } = Astro.props;
+---
+
+<p class:list={['label-mono flex items-center gap-3 text-muted', className]}>
+  {index && <span class="text-accent-ink">{index}</span>}
+  {index && <span class="h-px w-6 bg-line" aria-hidden="true"></span>}
+  <slot />
+</p>

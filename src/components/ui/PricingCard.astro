@@ -1,0 +1,54 @@
+---
+/** Pricing card. Shows the monthly or yearly price depending on [data-billing] on the pricing section. */
+import { Check } from '@lucide/astro';
+import type { Plan } from '../../data/pricing';
+import Button from './Button.astro';
+
+export interface Props {
+  plan: Plan;
+  popularLabel: string;
+}
+const { plan, popularLabel } = Astro.props;
+const hl = plan.highlighted;
+---
+
+<article
+  class:list={[
+    'relative flex flex-col rounded-card border p-7 md:p-8',
+    hl ? 'border-accent-ink/70 bg-surface lg:-my-4 lg:py-12' : 'border-line bg-bg',
+  ]}
+  aria-labelledby={`plan-${plan.id}`}
+>
+  {
+    hl && (
+      <p class="label-mono absolute -top-3 left-7 rounded-full bg-accent px-2.5 py-1 text-[10px] text-on-accent md:left-8">
+        {popularLabel}
+      </p>
+    )
+  }
+  <h3 id={`plan-${plan.id}`} class="text-xl font-semibold tracking-tight">{plan.name}</h3>
+  <p class="mt-1.5 text-sm text-muted lg:min-h-10">{plan.description}</p>
+
+  <p class="mt-8 flex items-baseline gap-2">
+    <span class="text-5xl font-semibold tracking-tight tabular-nums">
+      $<span data-price-monthly>{plan.price.monthly}</span><span data-price-yearly hidden>{plan.price.yearly}</span>
+    </span>
+  </p>
+  <p class="mt-1 text-sm text-muted">
+    {plan.unit}
+    {plan.price.monthly > 0 && <span data-price-yearly hidden>, billed yearly</span>}
+  </p>
+
+  <Button href={plan.cta.href} variant={hl ? 'primary' : 'secondary'} class="mt-8 w-full">{plan.cta.label}</Button>
+
+  <ul class="mt-8 space-y-3 border-t border-line pt-8 text-[0.9375rem]">
+    {
+      plan.features.map((f) => (
+        <li class="flex gap-3">
+          <Check class="mt-0.5 size-4 shrink-0 text-accent-ink" aria-hidden="true" />
+          {f}
+        </li>
+      ))
+    }
+  </ul>
+</article>

@@ -1,0 +1,181 @@
+---
+/** Small product mockups for bento cards. Decorative: the card text already describes the feature. */
+import {
+  Calendar,
+  Check,
+  Code,
+  FileSpreadsheet,
+  FileText,
+  Film,
+  GitBranch,
+  HardDrive,
+  Image,
+  Mail,
+  MessageCircle,
+  Webhook,
+} from '@lucide/astro';
+import { featureMockups as f } from '../../data/mockup';
+import { integrations } from '../../data/integrations';
+
+export interface Props {
+  type: 'board' | 'timeline' | 'chat' | 'files' | 'phone' | 'integrations';
+}
+const { type } = Astro.props;
+
+const fileIcons = { pdf: FileText, image: Image, video: Film };
+const integrationIcons = {
+  calendar: Calendar,
+  mail: Mail,
+  'git-branch': GitBranch,
+  'hard-drive': HardDrive,
+  'message-circle': MessageCircle,
+  webhook: Webhook,
+  'file-spreadsheet': FileSpreadsheet,
+  code: Code,
+};
+const t = f.timeline;
+---
+
+{
+  type === 'board' && (
+    <div class="grid grid-cols-3 gap-2.5 rounded-inner border border-line bg-bg p-3 text-[12px]">
+      {f.board.map((col, ci) => (
+        <div>
+          <p class="mb-2 font-mono text-[10px] text-muted uppercase">{col.name}</p>
+          <ul class="space-y-1.5">
+            {col.cards.map((c, i) => (
+              <li
+                class:list={[
+                  'rounded-md border border-line bg-surface px-2.5 py-2 transition-transform duration-300',
+                  ci === 1 && i === 0 && 'border-accent/60 group-hover:-translate-y-0.5',
+                  ci === 2 && 'text-muted line-through',
+                ]}
+              >
+                {c}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+{
+  type === 'timeline' && (
+    <div class="flex min-h-64 flex-1 flex-col rounded-inner border border-line bg-bg p-3 text-[12px]">
+      <div class="relative flex flex-1 flex-col">
+        <span
+          class="absolute top-0 bottom-0 w-px bg-accent-ink"
+          style={`left: ${(t.today + 0.5) * 20}%`}
+        />
+        <div class="grid grid-cols-5">
+          {t.days.map((d, i) => (
+            <p class:list={['pb-3 font-mono text-[10px] uppercase', i === t.today ? 'text-accent-ink' : 'text-muted']}>{d}</p>
+          ))}
+        </div>
+        <ul class="flex flex-1 flex-col justify-around gap-2.5">
+          {t.tasks.map((task) => (
+            <li class="relative grid grid-cols-5">
+              <span
+                class:list={[
+                  'flex items-center gap-2 truncate rounded-md border px-2 py-1.5',
+                  task.late ? 'border-accent-ink/70 bg-bg' : 'border-line bg-surface',
+                ]}
+                style={`grid-column: ${task.start + 1} / span ${task.span}`}
+              >
+                <span class="truncate">{task.title}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="mt-4 flex items-center gap-2 border-t border-line pt-3 font-mono text-[10px] text-muted uppercase">
+        <span class="size-1.5 rounded-full bg-accent" /> 1 task at risk this week
+      </p>
+    </div>
+  )
+}
+
+{
+  type === 'chat' && (
+    <ul class="space-y-2 text-[12px]">
+      {f.chat.map((m, i) => (
+        <li class:list={['flex items-end gap-2', i === 1 && 'flex-row-reverse']}>
+          <span class="grid size-6 shrink-0 place-items-center rounded-full bg-line font-mono text-[9px] font-semibold">{m.who}</span>
+          <p class:list={['max-w-[85%] rounded-inner px-3 py-2', i === 1 ? 'bg-accent text-on-accent' : 'border border-line bg-bg']}>{m.text}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+{
+  type === 'files' && (
+    <ul class="divide-y divide-line rounded-inner border border-line bg-bg text-[12px]">
+      {f.files.map((file) => {
+        const Icon = fileIcons[file.kind as keyof typeof fileIcons];
+        return (
+          <li class="flex items-center gap-2.5 px-3 py-2.5">
+            <Icon class="size-4 shrink-0 text-muted" />
+            <span class="truncate">{file.name}</span>
+            <span class="ml-auto shrink-0 font-mono text-[10px] text-muted">{file.size}</span>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}
+
+{
+  type === 'phone' && (
+    <div class="mx-auto -mb-7 w-60 max-w-full rounded-t-[1.75rem] border border-b-0 border-line bg-bg p-2.5 pb-0 md:-mb-7">
+      <div class="rounded-t-[1.25rem] border border-b-0 border-line bg-surface px-3.5 pt-3 pb-4 text-[12px]">
+        <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
+        <p class="font-mono text-[10px] text-muted uppercase">{f.phone.date}</p>
+        <p class="text-base font-semibold tracking-tight">{f.phone.title}</p>
+        <ul class="mt-3 space-y-2">
+          {f.phone.tasks.map((task) => (
+            <li class="flex items-center gap-2">
+              <span
+                class:list={[
+                  'grid size-4 shrink-0 place-items-center rounded-full border',
+                  task.done ? 'border-accent bg-accent text-on-accent' : 'border-muted/60',
+                ]}
+              >
+                {task.done && <Check class="size-2.5" />}
+              </span>
+              <span class:list={['truncate', task.done && 'text-muted line-through']}>{task.title}</span>
+              <span class="ml-auto shrink-0 font-mono text-[10px] text-muted">{task.due}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+{
+  type === 'integrations' && (
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <span class="grid size-12 shrink-0 place-items-center rounded-inner bg-fg">
+        <svg width="22" height="22" viewBox="0 0 22 22">
+          <rect x="1" y="3" width="13" height="6" rx="2" class="fill-bg" />
+          <rect x="8" y="13" width="13" height="6" rx="2" class="fill-accent" />
+        </svg>
+      </span>
+      <span class="hidden h-px w-8 shrink-0 bg-line sm:block" />
+      <ul class="flex flex-1 flex-wrap gap-2 text-[12px]">
+        {integrations.map((item) => {
+          const Icon = integrationIcons[item.icon as keyof typeof integrationIcons];
+          return (
+            <li class="inline-flex items-center gap-2 rounded-full border border-line bg-bg py-1.5 pr-3 pl-2.5 text-muted transition-colors group-hover:text-fg">
+              <Icon class="size-3.5" />
+              {item.name}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )
+}

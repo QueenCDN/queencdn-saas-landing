@@ -1,0 +1,27 @@
+---
+/**
+ * Link styled as a button.
+ * variant: primary (lime, main action) · secondary (outlined) · ghost (text only)
+ */
+export interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md';
+  class?: string;
+}
+
+const { href, variant = 'primary', size = 'md', class: className } = Astro.props;
+
+const base =
+  'group inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-200';
+const sizes = { sm: 'h-9 px-4 text-sm', md: 'h-11 px-5 text-[0.9375rem]' };
+const variants = {
+  primary: 'bg-accent text-on-accent hover:bg-fg hover:text-bg',
+  secondary: 'border border-line text-fg hover:border-fg/40 hover:bg-surface',
+  ghost: 'text-muted hover:text-fg',
+};
+---
+
+<a href={href} class:list={[base, sizes[size], variants[variant], className]}>
+  <slot />
+</a>

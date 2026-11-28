@@ -1,0 +1,65 @@
+---
+/**
+ * Features as a bento grid.
+ * Layout (lg, 3 columns): boards (2 cols) + deadlines (tall, 2 rows) / chat + files / mobile + integrations (2 cols).
+ * Features without a visual go into the "Also included" row below the grid.
+ */
+import { Bell, Repeat } from '@lucide/astro';
+import { features } from '../../data/features';
+import { sections } from '../../data/sections';
+import BentoCard from '../ui/BentoCard.astro';
+import SectionLabel from '../ui/SectionLabel.astro';
+import FeatureVisual from '../mockups/FeatureVisual.astro';
+
+const s = sections.features;
+const withVisual = features.filter((f) => f.visual);
+const extras = features.filter((f) => !f.visual);
+const extraIcons = { repeat: Repeat, bell: Bell } as const;
+
+const span = {
+  wide: 'md:col-span-2',
+  tall: 'md:col-span-2 lg:col-span-1 lg:row-span-2',
+  small: '',
+  medium: 'md:col-span-2 lg:col-span-1',
+};
+---
+
+<section id="features" class="scroll-mt-16 py-20 md:py-32" aria-labelledby="features-title">
+  <div class="container-site">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <SectionLabel index={s.index}>{s.label}</SectionLabel>
+        <h2 id="features-title" class="mt-5 text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-semibold">{s.title}</h2>
+      </div>
+      <p class="max-w-md text-muted md:text-lg lg:col-span-4 lg:col-start-9 lg:pb-1.5">{s.intro}</p>
+    </div>
+
+    <div class="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
+      {
+        withVisual.map((feature, i) => (
+          <BentoCard feature={feature} class={span[feature.size]} style={`--reveal-delay: ${(i % 3) * 80}ms`}>
+            {feature.visual && <FeatureVisual type={feature.visual} />}
+          </BentoCard>
+        ))
+      }
+    </div>
+
+    <div class="mt-4 grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-[12rem_1fr_1fr]" data-reveal>
+      <p class="label-mono flex items-center bg-bg px-6 py-5 text-muted">{s.alsoLabel}</p>
+      {
+        extras.map((f) => {
+          const Icon = extraIcons[f.icon as keyof typeof extraIcons];
+          return (
+            <article class="flex gap-4 bg-bg px-6 py-5">
+              <Icon class="mt-0.5 size-5 shrink-0 text-accent-ink" aria-hidden="true" />
+              <div>
+                <h3 class="font-semibold tracking-tight">{f.title}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-muted">{f.text}</p>
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

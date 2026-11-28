@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import LogoStrip from '../components/sections/LogoStrip.astro';
+import Features from '../components/sections/Features.astro';
+import HowItWorks from '../components/sections/HowItWorks.astro';
+import Integrations from '../components/sections/Integrations.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Faq from '../components/sections/Faq.astro';
+import FinalCta from '../components/sections/FinalCta.astro';
+import { faqSchema, serviceSchema } from '../lib/schema';
+import { faq } from '../data/faq';
+import { plans } from '../data/pricing';
+
+const schema = [
+  faqSchema(faq),
+  ...plans.map((p) => serviceSchema({ name: `Flowmate ${p.name}`, description: p.description, price: p.price.monthly, currency: 'USD' })),
+];
+---
+
+<BaseLayout schema={schema}>
+  <Hero />
+  <LogoStrip />
+  <Features />
+  <HowItWorks />
+  <Integrations />
+  <Testimonials />
+  <Pricing />
+  <Faq />
+  <FinalCta />
+</BaseLayout>

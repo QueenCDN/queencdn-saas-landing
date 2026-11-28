@@ -1,0 +1,38 @@
+---
+/** Final call to action: big left-aligned line inside a bordered panel with the hero's blueprint grid. */
+import { ArrowRight } from '@lucide/astro';
+import { finalCta } from '../../data/hero';
+import Button from '../ui/Button.astro';
+---
+
+<section class="pb-20 md:pb-32" aria-labelledby="cta-title">
+  <div class="container-site">
+    <div class="cta-panel relative overflow-hidden rounded-card border border-line bg-surface px-6 py-14 md:px-14 md:py-20" data-reveal>
+      <div class="cta-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+      <div class="relative grid gap-10 lg:grid-cols-12 lg:items-end">
+        <h2 id="cta-title" class="text-[clamp(2.25rem,5.5vw,4.25rem)] leading-[1] font-semibold lg:col-span-8">{finalCta.title}</h2>
+        <div class="lg:col-span-4">
+          <p class="text-muted">{finalCta.text}</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <Button href={finalCta.primary.href}>
+              {finalCta.primary.label}
+              <ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Button>
+            <Button href={finalCta.secondary.href} variant="secondary">{finalCta.secondary.label}</Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-grid {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.6;
+    mask-image: radial-gradient(ellipse 70% 90% at 100% 0%, black 20%, transparent 70%);
+  }
+</style>
