@@ -1,0 +1,64 @@
+---
+/** Pricing: three plans with a monthly / yearly toggle (small inline script, no framework). */
+import { plans, yearlyDiscountLabel } from '../../data/pricing';
+import { sections } from '../../data/sections';
+import SectionLabel from '../ui/SectionLabel.astro';
+import PricingCard from '../ui/PricingCard.astro';
+
+const s = sections.pricing;
+---
+
+<section id="pricing" class="scroll-mt-16 border-t border-line py-20 md:py-32" aria-labelledby="pricing-title" data-pricing>
+  <div class="container-site">
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-7">
+        <SectionLabel index={s.index}>{s.label}</SectionLabel>
+        <h2 id="pricing-title" class="mt-5 text-[clamp(2rem,4.6vw,3.5rem)] leading-[1.02] font-semibold">{s.title}</h2>
+        <p class="mt-6 max-w-md text-muted md:text-lg">{s.intro}</p>
+      </div>
+
+      <div class="lg:col-span-5 lg:justify-self-end">
+        <div class="inline-flex rounded-full border border-line p-1" role="group" aria-label="Billing period">
+          <button type="button" data-billing-option="monthly" aria-pressed="true" class="billing-btn">{s.monthly}</button>
+          <button type="button" data-billing-option="yearly" aria-pressed="false" class="billing-btn">
+            {s.yearly}
+            <span class="label-mono text-[10px] text-accent-ink in-aria-pressed:text-on-accent">{yearlyDiscountLabel}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-14 grid gap-5 md:mt-20 lg:grid-cols-3 lg:items-start">
+      {plans.map((plan, i) => (
+        <div data-reveal style={`--reveal-delay: ${i * 80}ms`}>
+          <PricingCard plan={plan} popularLabel={s.popular} />
+        </div>
+      ))}
+    </div>
+
+    <p class="mt-8 text-sm text-muted">{s.footnote}</p>
+  </div>
+</section>
+
+<style>
+  @reference '../../styles/global.css';
+
+  .billing-btn {
+    @apply inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-fg;
+  }
+  .billing-btn[aria-pressed='true'] {
+    @apply bg-accent text-on-accent;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pricing]').forEach((section) => {
+    const buttons = section.querySelectorAll<HTMLButtonElement>('[data-billing-option]');
+    const set = (period: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.billingOption === period)));
+      section.querySelectorAll<HTMLElement>('[data-price-monthly]').forEach((el) => (el.hidden = period !== 'monthly'));
+      section.querySelectorAll<HTMLElement>('[data-price-yearly]').forEach((el) => (el.hidden = period !== 'yearly'));
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => set(b.dataset.billingOption ?? 'monthly')));
+  });
+</script>

@@ -1,0 +1,76 @@
+---
+import { CircleCheck } from '@lucide/astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NetlifyForm from '../components/forms/NetlifyForm.astro';
+import Field from '../components/forms/Field.astro';
+import SectionLabel from '../components/ui/SectionLabel.astro';
+import Button from '../components/ui/Button.astro';
+import { breadcrumbSchema } from '../lib/schema';
+import { demoPage as p } from '../data/pages';
+---
+
+<BaseLayout
+  title={p.meta.title}
+  description={p.meta.description}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: p.meta.title, path: '/demo' }])]}
+>
+  <section class="border-b border-line py-14 md:py-24" aria-labelledby="demo-title">
+    <div class="container-site grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-6">
+        <SectionLabel>{p.label}</SectionLabel>
+        <h1 id="demo-title" class="mt-5 text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.98] font-semibold tracking-[-0.045em]">{p.title}</h1>
+        <p class="mt-6 max-w-md text-muted md:text-lg">{p.intro}</p>
+
+        <ol class="mt-10 border-t border-line">
+          {
+            p.agenda.map((item) => (
+              <li class="flex gap-6 border-b border-line py-4">
+                <span class="font-mono text-sm text-accent-ink">{item.time}</span>
+                <span>{item.text}</span>
+              </li>
+            ))
+          }
+        </ol>
+
+        <figure class="mt-10 max-w-md">
+          <blockquote class="text-lg leading-snug font-medium tracking-tight"><p>“{p.quote.text}”</p></blockquote>
+          <figcaption class="mt-3 text-sm text-muted">{p.quote.name}</figcaption>
+        </figure>
+      </div>
+
+      <div class="lg:col-span-6 lg:col-start-7">
+        <div class="rounded-card border border-line bg-surface p-6 md:p-9">
+          <NetlifyForm name="demo-request" successId="demo-success" class="grid gap-5">
+            <h2 class="text-xl font-semibold tracking-tight">{p.form.title}</h2>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <Field name="name" label="Full name" autocomplete="name" required />
+              <Field name="email" label="Work email" type="email" autocomplete="email" required />
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+              <Field name="company" label="Company" autocomplete="organization" required />
+              <Field name="team-size" label="Team size" type="select" options={p.form.teamSizes} required />
+            </div>
+            <Field name="comment" label="What would you like to see?" type="textarea" placeholder="e.g. how client projects and guest access work" />
+            <button
+              type="submit"
+              class="mt-1 inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 font-medium text-on-accent transition-colors hover:bg-fg hover:text-bg disabled:opacity-60"
+            >
+              {p.form.submit}
+            </button>
+            <p class="text-sm text-muted">{p.form.note}</p>
+          </NetlifyForm>
+
+          <div id="demo-success" hidden>
+            <CircleCheck class="size-8 text-accent-ink" aria-hidden="true" />
+            <h2 tabindex="-1" class="mt-6 text-3xl font-semibold tracking-tight focus:outline-none">{p.success.title}</h2>
+            <p class="mt-3 max-w-sm text-muted">{p.success.text}</p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <Button href={p.success.primary.href}>{p.success.primary.label}</Button>
+              <Button href={p.success.secondary.href} variant="secondary">{p.success.secondary.label}</Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

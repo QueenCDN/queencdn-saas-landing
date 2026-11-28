@@ -1,0 +1,74 @@
+---
+/** Hero: announcement pill, big left-aligned headline, actions on the right, app mockup below. */
+import { ArrowRight } from '@lucide/astro';
+import { hero } from '../../data/hero';
+import Button from '../ui/Button.astro';
+import AppMockup from '../mockups/AppMockup.astro';
+
+// Split the headline so the last two words can be muted: "...in one calm place."
+const words = hero.title.split(' ');
+const lead = words.slice(0, -2).join(' ');
+const tail = words.slice(-2).join(' ');
+---
+
+<section class="hero relative overflow-hidden" aria-labelledby="hero-title">
+  <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+  <div class="container-site relative pt-12 md:pt-20">
+    <a
+      href={hero.announcement.href}
+      class="group inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-bg py-1 pr-3 pl-1 text-sm transition-colors hover:border-fg/40"
+    >
+      <span class="label-mono rounded-full bg-accent px-2 py-0.5 text-[11px] text-on-accent">{hero.announcement.label}</span>
+      <span class="truncate text-muted group-hover:text-fg">{hero.announcement.text}</span>
+      <ArrowRight class="size-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+    </a>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <h1
+        id="hero-title"
+        class="text-[clamp(2.75rem,8vw,6rem)] leading-[0.95] font-semibold tracking-[-0.05em] lg:col-span-8"
+      >
+        {lead} <span class="text-muted">{tail}</span>
+      </h1>
+
+      <div class="lg:col-span-4 lg:pb-2">
+        <p class="max-w-md text-base leading-relaxed text-muted md:text-lg">{hero.subtitle}</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <Button href={hero.primary.href}>
+            {hero.primary.label}
+            <ArrowRight class="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </Button>
+          <Button href={hero.secondary.href} variant="secondary">{hero.secondary.label}</Button>
+        </div>
+        <p class="label-mono mt-5 text-[11px] text-muted">{hero.note}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-site relative mt-14 md:mt-20">
+    <div class="mockup-fade" data-reveal>
+      <AppMockup />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Hairline blueprint grid behind the hero, fading out towards the bottom */
+  .hero-grid {
+    background-image:
+      linear-gradient(to right, var(--color-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--color-line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    opacity: 0.55;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);
+  }
+
+  /* Crop the bottom of the mockup softly into the page */
+  .mockup-fade {
+    max-height: 34rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, black 72%, transparent);
+  }
+</style>

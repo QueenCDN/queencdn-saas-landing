@@ -1,0 +1,44 @@
+---
+/** Dark / light switch. The initial theme is set by an inline script in BaseLayout before paint. */
+import { Moon, Sun } from '@lucide/astro';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex size-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-fg/40 hover:text-fg"
+  aria-label="Switch to light theme"
+>
+  <Sun class="theme-icon-sun size-4" aria-hidden="true" />
+  <Moon class="theme-icon-moon size-4" aria-hidden="true" />
+</button>
+
+<style>
+  :global([data-theme='dark']) .theme-icon-moon,
+  :global([data-theme='light']) .theme-icon-sun {
+    display: none;
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+
+  const sync = () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    buttons.forEach((b) => b.setAttribute('aria-label', `Switch to ${next} theme`));
+  };
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('theme', next);
+      } catch {}
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0c0d0c' : '#f6f6f1');
+      sync();
+    }),
+  );
+  sync();
+</script>

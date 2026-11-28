@@ -1,0 +1,24 @@
+---
+/** Testimonial card: quote, person, role and team size. */
+export interface Props {
+  testimonial: { quote: string; name: string; role: string; team: string };
+  initials: string;
+}
+const { testimonial: t, initials } = Astro.props;
+---
+
+<figure class="rounded-card border border-line bg-surface p-6 transition-colors hover:border-fg/25">
+  <blockquote class="leading-relaxed">
+    <p>“{t.quote}”</p>
+  </blockquote>
+  <figcaption class="mt-6 flex items-center gap-3">
+    <span class="grid size-9 shrink-0 place-items-center rounded-full bg-line font-mono text-[11px] font-semibold" aria-hidden="true">
+      {initials}
+    </span>
+    <span class="min-w-0">
+      <span class="block text-sm font-semibold">{t.name}</span>
+      <span class="block text-sm text-muted">{t.role}</span>
+    </span>
+  </figcaption>
+  <p class="label-mono mt-5 border-t border-line pt-4 text-[10px] text-muted">{t.team}</p>
+</figure>

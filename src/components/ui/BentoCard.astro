@@ -1,0 +1,46 @@
+---
+/** Bento feature card: icon, title, text, and an optional product mockup in the `visual` slot. */
+import { Bell, CalendarClock, FolderOpen, Kanban, MessagesSquare, Plug, Repeat, Smartphone } from '@lucide/astro';
+import type { Feature } from '../../data/features';
+
+export interface Props {
+  feature: Feature;
+  class?: string;
+  style?: string;
+}
+
+const { feature, class: className, style } = Astro.props;
+const icons = {
+  kanban: Kanban,
+  'calendar-clock': CalendarClock,
+  'messages-square': MessagesSquare,
+  'folder-open': FolderOpen,
+  smartphone: Smartphone,
+  plug: Plug,
+  repeat: Repeat,
+  bell: Bell,
+};
+const Icon = icons[feature.icon];
+---
+
+<article
+  class:list={[
+    'group flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-colors duration-300 hover:border-fg/25',
+    className,
+  ]}
+  style={style}
+  data-reveal
+>
+  <div class="p-6 md:p-7">
+    <Icon class="size-5 text-accent-ink" aria-hidden="true" />
+    <h3 class="mt-5 text-xl font-semibold tracking-tight">{feature.title}</h3>
+    <p class="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-muted">{feature.text}</p>
+  </div>
+  {
+    Astro.slots.has('default') && (
+      <div class="mt-auto flex flex-1 flex-col justify-end px-6 pb-6 md:px-7 md:pb-7" aria-hidden="true">
+        <slot />
+      </div>
+    )
+  }
+</article>

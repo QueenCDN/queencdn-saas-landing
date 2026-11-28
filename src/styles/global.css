@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+/*
+ * Flowmate design tokens (see docs/design.md → Design Direction).
+ * Dark theme is the default. Light theme overrides the same variables
+ * under [data-theme='light'], so every utility (bg-bg, text-fg, border-line...) switches automatically.
+ */
+@theme {
+  --color-bg: #0c0d0c;
+  --color-surface: #151716;
+  --color-fg: #ecede6;
+  --color-muted: #8f948c;
+  --color-line: #262926;
+  --color-accent: #c9f35d;
+  --color-accent-ink: #c9f35d;
+  --color-on-accent: #0c0d0c;
+
+  --font-heading: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --radius-card: 0.875rem;
+  --radius-inner: 0.5rem;
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root[data-theme='light'] {
+  --color-bg: #f6f6f1;
+  --color-surface: #ffffff;
+  --color-fg: #121412;
+  --color-muted: #5e635c;
+  --color-line: #e0e1da;
+  --color-accent: #c9f35d;
+  /* lime is too light for text on a light background, so text uses a deeper olive */
+  --color-accent-ink: #4d6b00;
+  --color-on-accent: #121412;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-site {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Mono "system label" used for eyebrows, tags and shortcuts */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Scroll reveal: elements with [data-reveal] fade/slide in once (see BaseLayout script) */
+@layer components {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}

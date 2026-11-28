@@ -1,0 +1,77 @@
+---
+/**
+ * Wrapper for Netlify Forms.
+ * Netlify detects the form at build time by data-netlify="true".
+ * Every form needs a unique `name`.
+ *
+ * With `successId`, the form is sent in the background (fetch) and the element with that id
+ * is shown in place of the form. Without JS it falls back to a normal POST and redirect to /thanks.
+ */
+export interface Props {
+  name: string;
+  action?: string;
+  class?: string;
+  /** id of the success block to show after a background submit */
+  successId?: string;
+  /** message shown if the background submit fails */
+  errorText?: string;
+}
+
+const {
+  name,
+  action = '/thanks',
+  class: className,
+  successId,
+  errorText = 'Something went wrong. Please try again or write to us by email.',
+} = Astro.props;
+---
+
+<form
+  name={name}
+  method="POST"
+  action={action}
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+  data-success={successId}
+  class={className}
+>
+  <input type="hidden" name="form-name" value={name} />
+  <p class="hidden" aria-hidden="true">
+    <label>Don’t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+  <slot />
+  {successId && <p data-form-error hidden role="alert" class="mt-4 text-sm text-fg">{errorText}</p>}
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-success]').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const error = form.querySelector<HTMLElement>('[data-form-error]');
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (error) error.hidden = true;
+      if (submit) submit.disabled = true;
+
+      try {
+        const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+        const res = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body,
+        });
+        if (!res.ok) throw new Error(String(res.status));
+
+        const success = document.getElementById(form.dataset.success ?? '');
+        form.hidden = true;
+        if (success) {
+          success.hidden = false;
+          success.querySelector<HTMLElement>('[tabindex="-1"]')?.focus();
+        }
+      } catch {
+        if (error) error.hidden = false;
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+    });
+  });
+</script>
