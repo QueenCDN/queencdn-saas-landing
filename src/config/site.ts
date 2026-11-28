@@ -28,7 +28,7 @@ export const site = {
   /** Brand name, used in titles and schema.org */
   name: 'Flowmate',
   /** Production URL without trailing slash */
-  url: 'https://flowmate-queencdn.netlify.app',
+  url: 'https://flowmate-fonerge.netlify.app',
   /** Title pattern: %s is replaced with the page title */
   titleTemplate: '%s — Flowmate',
   /** Default title for the home page */
